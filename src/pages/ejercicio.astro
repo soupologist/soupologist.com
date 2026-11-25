@@ -1,0 +1,315 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import {
+  addDays,
+  categories,
+  categoryOf,
+  getLog,
+  shortDate,
+  weekday,
+} from "../lib/ejercicio";
+// newsreader for the journal bits — numbers and labels stay plex mono
+import "@fontsource-variable/newsreader/opsz.css";
+
+// the gym / sport log. not in the navbar on purpose — you have to know it's
+// here. data lives in content/ejercicio, one yaml file per month
+const log = await getLog();
+const hasData = log.days.size > 0;
+
+// the github-style grid: one column per week (monday on top), from the week
+// of the first logged day up to today
+const weeks: string[][] = [];
+for (
+  let monday = addDays(log.start, -weekday(log.start));
+  monday <= log.end;
+  monday = addDays(monday, 7)
+) {
+  weeks.push(Array.from({ length: 7 }, (_, i) => addDays(monday, i)));
+}
+// a month label over the first week that has the 1st of that month in it
+const monthLabel = (week: string[], i: number) => {
+  const first = week.find((d) => d.endsWith("-01"));
+  const date = first ?? (i === 0 ? week[0] : undefined);
+  if (!date) return "";
+  return new Date(`${date}T00:00:00Z`)
+    .toLocaleDateString("en-US", { month: "short", timeZone: "UTC" })
+    .toLowerCase();
+};
+
+const describe = (iso: string) => {
+  const category = categoryOf(log.days.get(iso));
+  return `${shortDate(iso)} — ${category?.label ?? "nothing"}`;
+};
+
+const ratio = ({ active, total }: { active: number; total: number }) =>
+  `${active}/${total}`;
+const fmt = (n: number | undefined) =>
+  n === undefined ? "–" : Number.isInteger(n) ? String(n) : n.toFixed(1);
+const reps = (sets: number[]) => sets.join(" · ");
+
+// the journal: every logged day, newest first
+const entries = [...log.days].sort(([a], [b]) => b.localeCompare(a));
+---
+
+<BaseLayout title="ejercicio">
+  <main class="min-h-screen bg-[#070707] text-foreground">
+    <article class="mx-auto max-w-3xl px-6 pb-32 pt-36 md:px-10 md:pt-44">
+      <h1 class="mb-4 text-6xl tracking-loose sm:text-8xl">ejercicio</h1>
+      <p class="mb-16 text-xs uppercase tracking-[0.15em] text-(--muted)">
+        showing up first, getting stronger second
+      </p>
+
+      {
+        !hasData ? (
+          <p class="text-[15px] text-(--muted)">nothing logged yet. soon.</p>
+        ) : (
+          <>
+            {/* consistency */}
+            <section class="mb-10 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4">
+              {[
+                ["last 7 days", ratio(log.consistency.last7)],
+                ["last 30 days", ratio(log.consistency.last30)],
+                ["since " + shortDate(log.start).slice(5), ratio(log.consistency.all)],
+                ["streak", `${log.streaks.current} (best ${log.streaks.longest})`],
+              ].map(([label, value]) => (
+                <div>
+                  <p class="mb-1 text-[11px] uppercase tracking-[0.15em] text-(--muted)">
+                    {label}
+                  </p>
+                  <p class="text-2xl text-foreground">{value}</p>
+                </div>
+              ))}
+            </section>
+
+            {/* the grid */}
+            <section class="mb-20">
+              <div class="ejercicio-grid overflow-x-auto pb-2">
+                <div class="inline-flex gap-[3px]">
+                  {weeks.map((week, i) => (
+                    <div class="flex flex-col gap-[3px]">
+                      <span class="h-4 whitespace-nowrap text-[10px] leading-none text-(--muted)">
+                        {monthLabel(week, i)}
+                      </span>
+                      {week.map((iso) => {
+                        if (iso < log.start || iso > log.end) {
+                          return <span class="h-3 w-3" />;
+                        }
+                        const category = categoryOf(log.days.get(iso));
+                        return (
+                          <span
+                            title={describe(iso)}
+                            class:list={[
+                              "h-3 w-3",
+                              !category && "border border-(--border)",
+                            ]}
+                            style={category && `background:${category.colour}`}
+                          />
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[11px] text-(--muted)">
+                {categories.map((c) => (
+                  <li class="flex items-center gap-2">
+                    <span class="h-2.5 w-2.5" style={`background:${c.colour}`} />
+                    {c.label}
+                  </li>
+                ))}
+                <li class="flex items-center gap-2">
+                  <span class="h-2.5 w-2.5 border border-(--border)" />
+                  nothing
+                </li>
+              </ul>
+            </section>
+
+            {/* exercises */}
+            {log.exercises.length > 0 && (
+              <section class="mb-20">
+                <h2 class="mb-8 text-xs uppercase tracking-[0.15em] text-(--muted)">
+                  exercises
+                </h2>
+                <div class="space-y-12">
+                  {log.exercises.map((ex) => (
+                    <div>
+                      <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                        <h3 class="font-['Newsreader_Variable',Georgia,serif] text-[22px] text-foreground">
+                          {ex.name}
+                        </h3>
+                        <p class="text-[12px] text-(--muted)">
+                          last: {reps(ex.last.sets)} · {shortDate(ex.last.date)}
+                        </p>
+                      </div>
+                      <table class="w-full text-left text-[12px] sm:text-[13px]">
+                        <thead class="text-(--muted)">
+                          <tr class="border-b border-(--border)">
+                            <th class="py-2 font-normal" />
+                            <th class="py-2 font-normal">sessions</th>
+                            <th class="py-2 font-normal">best set</th>
+                            <th class="py-2 font-normal">best total</th>
+                            <th class="py-2 font-normal">avg set</th>
+                            <th class="py-2 font-normal">avg total</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {[
+                            ["all time", ex.all],
+                            ["30 days", ex.recent],
+                          ].map(([label, s]) => (
+                            <tr class="border-b border-(--border)">
+                              <td class="py-2 text-(--muted)">{label as string}</td>
+                              {s && typeof s === "object" ? (
+                                <>
+                                  <td class="py-2">{s.sessions}</td>
+                                  <td class="py-2" title={shortDate(s.bestSet.date)}>
+                                    {s.bestSet.reps}
+                                  </td>
+                                  <td class="py-2" title={shortDate(s.bestTotal.date)}>
+                                    {s.bestTotal.reps}
+                                  </td>
+                                  <td class="py-2">{fmt(s.avgSet)}</td>
+                                  <td class="py-2">{fmt(s.avgTotal)}</td>
+                                </>
+                              ) : (
+                                <td class="py-2 text-(--muted)" colspan="5">
+                                  not done lately
+                                </td>
+                              )}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* sports */}
+            {log.sports.length > 0 && (
+              <section class="mb-20">
+                <h2 class="mb-8 text-xs uppercase tracking-[0.15em] text-(--muted)">
+                  sports
+                </h2>
+                <div class="grid gap-8 sm:grid-cols-2">
+                  {log.sports.map((s) => (
+                    <div>
+                      <h3 class="mb-2 font-['Newsreader_Variable',Georgia,serif] text-[22px] text-foreground">
+                        {s.sport}
+                      </h3>
+                      <p class="text-[13px] leading-[1.8] text-(--text)/90">
+                        {s.sessions} {s.sessions === 1 ? "session" : "sessions"} ·{" "}
+                        {s.last30} in the last 30 days
+                        <br />
+                        {fmt(s.hours)} hours total · {fmt(s.avgMinutes)} min avg
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* journal */}
+            <section>
+              <h2 class="mb-4 text-xs uppercase tracking-[0.15em] text-(--muted)">
+                log
+              </h2>
+              <ol class="border-t border-(--border)">
+                {entries.map(([iso, day]) => {
+                  const category = categoryOf(day);
+                  const workouts = [
+                    ["gym", day.gym],
+                    ["morning", day.morning],
+                  ] as const;
+                  const sports = [
+                    ["basketball", day.basketball],
+                    ["badminton", day.badminton],
+                  ] as const;
+                  const off = [
+                    ["busy", day.busy],
+                    ["rest", day.rest],
+                  ] as const;
+                  return (
+                    <li class="flex flex-col gap-3 border-b border-(--border) py-6 sm:flex-row sm:gap-6">
+                      <span class="flex shrink-0 items-center gap-2 text-xs text-(--muted) sm:w-28 sm:items-start sm:pt-[3px]">
+                        <span
+                          class="mt-[2px] h-2.5 w-2.5 shrink-0"
+                          style={category && `background:${category.colour}`}
+                        />
+                        {shortDate(iso)}
+                      </span>
+                      <div class="flex-1 space-y-3">
+                        {workouts.map(([label, workout]) =>
+                          workout ? (
+                            <div class="text-[13px]">
+                              {label === "morning" && (
+                                <p class="mb-1 text-[11px] uppercase tracking-[0.15em] text-(--muted)">
+                                  morning
+                                </p>
+                              )}
+                              <ul class="space-y-0.5">
+                                {Object.entries(workout).map(([name, sets]) => (
+                                  <li class="flex justify-between gap-4">
+                                    <span class="text-(--text)/90">{name}</span>
+                                    <span class="text-foreground">{reps(sets)}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          ) : null,
+                        )}
+                        {sports.map(([label, sport]) =>
+                          sport ? (
+                            <div>
+                              <p class="text-[13px] text-(--text)/90">
+                                {label}
+                                {sport.minutes && (
+                                  <span class="text-foreground"> · {sport.minutes} min</span>
+                                )}
+                              </p>
+                              {sport.note && (
+                                <p class="mt-1 font-['Newsreader_Variable',Georgia,serif] text-[16px] leading-[1.6] text-foreground/90">
+                                  {sport.note}
+                                </p>
+                              )}
+                            </div>
+                          ) : null,
+                        )}
+                        {off.map(([label, reason]) =>
+                          reason !== undefined ? (
+                            <p class="text-[13px] text-(--muted)">
+                              {label}
+                              {reason && (
+                                <span class="font-['Newsreader_Variable',Georgia,serif] text-[16px] text-(--text)/90">
+                                  {" "}— {reason}
+                                </span>
+                              )}
+                            </p>
+                          ) : null,
+                        )}
+                        {day.note && (
+                          <p class="font-['Newsreader_Variable',Georgia,serif] text-[16px] leading-[1.6] text-foreground/90">
+                            {day.note}
+                          </p>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          </>
+        )
+      }
+    </article>
+  </main>
+</BaseLayout>
+
+<script>
+  // the grid grows to the right, so start scrolled to the latest week
+  for (const grid of document.querySelectorAll(".ejercicio-grid")) {
+    grid.scrollLeft = grid.scrollWidth;
+  }
+</script>

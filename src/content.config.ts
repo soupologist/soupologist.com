@@ -1,5 +1,8 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { parse as parseYaml } from "yaml";
 
 const blog = defineCollection({
   loader: glob({ pattern: "**/*.mdx", base: "./src/content/blog" }),
@@ -126,7 +129,106 @@ const weeknotes = defineCollection({
   }),
 });
 
+// ejercicio — the gym / sport log at /ejercicio. one file per month
+// (ejercicio/2026-11.yaml), each a list of days in any order:
+//
+//   - date: 2026-11-24
+//     gym:                          exercise: reps per set, as written in the
+//       parallel chin ups: 9, 7, 4  notepad. any new name becomes a new
+//       parallel dips: 15, 12       exercise on the page — spell it the same
+//     basketball:                   every time
+//       minutes: 60
+//       note: couldn't hit a three
+//
+//   - date: 2026-11-25
+//     morning:                      a home set, same shape as gym
+//       parallel dips: 12, 10
+//     badminton: { minutes: 45, note: doubles }
+//
+//   - date: 2026-11-26
+//     busy: office till late        or `rest: knees are cooked` — the text
+//                                   is optional, `rest:` alone is fine
+//
+// any day can also have a `note:`. days that aren't in any file show up as
+// gaps. one entry per day, keyed by its date. a note with a comma in it
+// can't go inside { … } — use the indented form for those
+const ejercicioDir = "./src/content/ejercicio";
+const sets = z
+  .union([z.string(), z.number()])
+  .transform((value) =>
+    String(value)
+      .split(/[,\s]+/)
+      .filter(Boolean)
+      .map(Number),
+  )
+  .refine((reps) => reps.length > 0 && reps.every(Number.isInteger), {
+    message: 'sets should look like "9, 7, 4"',
+  });
+const workout = z.record(z.string(), sets);
+// strict, so a typo (`basketbal:`, `mins:`) fails the build instead of the
+// day quietly losing it
+const sport = z
+  .object({
+    minutes: z.number().optional(),
+    note: z.string().optional(),
+  })
+  .strict();
+const reason = z.string().nullable().optional();
+
+const ejercicio = defineCollection({
+  loader: {
+    name: "ejercicio-months",
+    load: async ({ store, parseData, watcher, logger }) => {
+      const loadAll = async () => {
+        store.clear();
+        const files = (await readdir(ejercicioDir).catch(() => []))
+          .filter((name) => /^\d{4}-\d{2}\.ya?ml$/.test(name))
+          .sort();
+        for (const file of files) {
+          const days = parseYaml(
+            await readFile(join(ejercicioDir, file), "utf8"),
+          ) ?? [];
+          if (!Array.isArray(days)) {
+            throw new Error(`ejercicio/${file} should be a list of days`);
+          }
+          for (const day of days) {
+            const id = String(day?.date ?? "").slice(0, 10);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(id)) {
+              throw new Error(
+                `ejercicio/${file}: every day needs a date like 2026-11-24`,
+              );
+            }
+            if (store.has(id)) {
+              throw new Error(`ejercicio: ${id} is logged twice`);
+            }
+            const data = await parseData({ id, data: { ...day, date: id } });
+            store.set({ id, data });
+          }
+        }
+      };
+      await loadAll();
+      watcher?.add(ejercicioDir);
+      watcher?.on("all", async (_event, path) => {
+        if (!path.replace(/\\/g, "/").includes("/content/ejercicio/")) return;
+        logger.info("reloading ejercicio");
+        await loadAll();
+      });
+    },
+  },
+  schema: z.object({
+    date: z.string(),
+    gym: workout.optional(),
+    morning: workout.optional(),
+    basketball: sport.optional(),
+    badminton: sport.optional(),
+    busy: reason,
+    rest: reason,
+    note: z.string().optional(),
+  }).strict(),
+});
+
 export const collections = {
+  ejercicio,
   blog,
   music,
   now,
