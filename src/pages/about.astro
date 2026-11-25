@@ -1,5 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+// newsreader for the body copy — heading stays in plex mono
+import "@fontsource-variable/newsreader/opsz.css";
 ---
 
 <BaseLayout title="about">
@@ -7,9 +9,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     <article class="mx-auto max-w-2xl px-6 pb-32 pt-36 md:px-10 md:pt-44">
       <h1 class="mb-16 font-mono text-6xl tracking-loose sm:text-8xl">about</h1>
 
-      <div class="space-y-6 text-[15px] leading-[1.85] text-(--text)/90 md:text-[16px]">
+      <div class="space-y-6 font-['Newsreader_Variable',Georgia,serif] text-[17px] leading-[1.65] text-foreground/90 md:text-[18px]">
         <p>
-          wsg. i've always wanted a space on the internet to put the stuff i make and maintain. 
+          sup. I've always wanted a space on the internet for myself, for a variety of reasons. One is to have somewhere to put the things I made along with maybe a short writeup. Another would be to have a way of accountability with a public page, like for example my ejercicio page I'm working on.
         </p>
 
         <img
@@ -25,7 +27,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             target="_blank"
             rel="noopener noreferrer"
             class="underline underline-offset-4 transition-colors hover:text-(--accent)"
-            >Baya Systems</a>, but in the sheets (as in outside of work), i like doing creative stuff like music, design, film, etc.
+            >Baya Systems</a>, but in the sheets (as in outside of work), i like the arts such as music, graphic design, film, etc. but also I love sports - both watching and playing them.
         </p>
       </div>
     </article>

@@ -1,6 +1,9 @@
 ---
 import { getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+// newsreader for the write-up — back link and header stay plex mono
+import "@fontsource-variable/newsreader/opsz.css";
+import "@fontsource-variable/newsreader/opsz-italic.css";
 
 // one page per job — the full write-up from the body of content/work/<slug>.md
 export async function getStaticPaths() {
@@ -18,7 +21,7 @@ const { company, role, dates, location, logo } = job.data;
 // tailwind's preflight strips list bullets and heading sizes, so put back
 // what a write-up is likely to use
 const prose = [
-  "space-y-4 text-[14px] leading-[1.8] text-(--text)/90 md:text-[15px]",
+  "space-y-4 font-['Newsreader_Variable',Georgia,serif] text-[17px] leading-[1.65] text-foreground/90 md:text-[18px]",
   "[&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-(--accent)",
   "[&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-5",
   "[&_li::marker]:text-(--muted)",
@@ -28,7 +31,7 @@ const prose = [
   "[&_h3]:mt-10! [&_h3]:mb-1! [&_h3]:text-base [&_h3]:font-medium [&_h3]:text-foreground md:[&_h3]:text-lg",
   "[&>:first-child]:mt-0!",
   "[&_img]:my-6 [&_img]:rounded-md [&_img]:border [&_img]:border-(--border)",
-  "[&_code]:text-[0.9em] [&_code]:text-(--accent)",
+  "[&_code]:font-mono [&_code]:text-[0.9em] [&_code]:text-(--accent)",
 ].join(" ");
 ---
 

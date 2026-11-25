@@ -5,6 +5,8 @@ import { getPosts, longDate, readingTime } from "../../lib/blog";
 // newsreader for post text — only loaded on blog posts
 import "@fontsource-variable/newsreader/opsz.css";
 import "@fontsource-variable/newsreader/opsz-italic.css";
+// telugu serif for the శుభం sign-off
+import "@fontsource-variable/noto-serif-telugu/wght.css";
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -64,6 +66,18 @@ const prose = [
 
       <div class={prose}>
         <Content />
+      </div>
+
+      {/* every post signs off with "subham" in telugu, flanked by rules */}
+      <div class="mt-16 flex items-center gap-5">
+        <span class="h-px flex-1 bg-(--border)"></span>
+        <p
+          lang="te"
+          class="font-['Noto_Serif_Telugu_Variable',serif] text-2xl text-foreground/80"
+        >
+          శుభం
+        </p>
+        <span class="h-px flex-1 bg-(--border)"></span>
       </div>
     </article>
   </main>
