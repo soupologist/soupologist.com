@@ -3,13 +3,22 @@ import { getCollection, type CollectionEntry } from "astro:content";
 export type Day = CollectionEntry<"ejercicio">["data"];
 
 // what colour a day gets on the grid. checked top to bottom, first match
-// wins, so a gym + basketball day is "gym + ball" and not just "gym".
+// wins, so a gym + basketball day is "gym + basketball" and not just "gym".
+// greens get brighter the closer a day is to the ideal (morning set, gym
+// and basketball); other sports get their own colour.
 // `active` is whether the day counts as showing up (streaks, consistency)
 export const categories = [
   {
+    key: "ideal",
+    label: "morning + gym + basketball",
+    colour: "#39ff14",
+    active: true,
+    match: (d: Day) => !!d.morning && !!d.gym && !!d.basketball,
+  },
+  {
     key: "gym-ball",
     label: "gym + basketball",
-    colour: "#39ff14",
+    colour: "#24b00c",
     active: true,
     match: (d: Day) => !!d.gym && !!d.basketball,
   },
@@ -21,9 +30,16 @@ export const categories = [
     match: (d: Day) => !!d.badminton,
   },
   {
+    key: "pickleball",
+    label: "pickleball",
+    colour: "#ff5fa2",
+    active: true,
+    match: (d: Day) => !!d.pickleball,
+  },
+  {
     key: "gym",
     label: "gym",
-    colour: "#1f9e0c",
+    colour: "#167307",
     active: true,
     match: (d: Day) => !!d.gym,
   },
@@ -37,7 +53,7 @@ export const categories = [
   {
     key: "morning",
     label: "morning set",
-    colour: "#14560a",
+    colour: "#0e4205",
     active: true,
     match: (d: Day) => !!d.morning,
   },
@@ -198,7 +214,7 @@ function exerciseStats(days: Map<string, Day>, end: string) {
 
 function sportStats(days: Map<string, Day>, end: string) {
   const from30 = addDays(end, -29);
-  return (["basketball", "badminton"] as const)
+  return (["basketball", "badminton", "pickleball"] as const)
     .map((sport) => {
       const played = [...days]
         .filter(([, day]) => day[sport])

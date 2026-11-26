@@ -1,0 +1,54 @@
+# november 2026 — fill in what you did under each date. leave a day empty
+# and it shows up as a gap. sets go exactly as in the notepad: 9, 7, 4
+#
+#   gym:                    morning: (same as gym)
+#     pcu: 9, 7, 4          codes: pcu, plr, pd (or any full name)
+#   basketball:            badminton: (same as basketball)
+#     minutes: 60
+#     note: anything
+#   busy: reason            rest: reason (reason is optional)
+#   note: anything
+
+
+
+- date: 2026-10-26
+  gym:
+    plr: 10, 10
+    pd: 3
+    pcu: 2
+
+  basketball:
+    minutes: 40
+
+- date: 2026-10-27
+  gym:
+    plr: 10, 11
+    pd: 5
+    pcu: 1
+
+  basketball:
+    minutes: 40
+
+- date: 2026-10-28
+  gym:
+    plr: 10, 10
+    pd: 4
+    pcu: 3
+    opu: 4
+
+  basketball:
+    minutes: 40
+
+- date: 2026-10-29
+  gym:
+    plr: 11, 10
+    pd: 3
+    pcu: 3, 1
+    pu: 0
+
+  basketball:
+    minutes: 40
+
+- date: 2026-10-31
+  badminton:
+    minutes: 120

@@ -8,8 +8,6 @@ import {
   shortDate,
   weekday,
 } from "../lib/ejercicio";
-// newsreader for the journal bits — numbers and labels stay plex mono
-import "@fontsource-variable/newsreader/opsz.css";
 
 // the gym / sport log. not in the navbar on purpose — you have to know it's
 // here. data lives in content/ejercicio, one yaml file per month
@@ -135,7 +133,7 @@ const entries = [...log.days].sort(([a], [b]) => b.localeCompare(a));
                   {log.exercises.map((ex) => (
                     <div>
                       <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                        <h3 class="font-['Newsreader_Variable',Georgia,serif] text-[22px] text-foreground">
+                        <h3 class="text-[17px] text-foreground">
                           {ex.name}
                         </h3>
                         <p class="text-[12px] text-(--muted)">
@@ -196,7 +194,7 @@ const entries = [...log.days].sort(([a], [b]) => b.localeCompare(a));
                 <div class="grid gap-8 sm:grid-cols-2">
                   {log.sports.map((s) => (
                     <div>
-                      <h3 class="mb-2 font-['Newsreader_Variable',Georgia,serif] text-[22px] text-foreground">
+                      <h3 class="mb-2 text-[17px] text-foreground">
                         {s.sport}
                       </h3>
                       <p class="text-[13px] leading-[1.8] text-(--text)/90">
@@ -226,6 +224,7 @@ const entries = [...log.days].sort(([a], [b]) => b.localeCompare(a));
                   const sports = [
                     ["basketball", day.basketball],
                     ["badminton", day.badminton],
+                    ["pickleball", day.pickleball],
                   ] as const;
                   const off = [
                     ["busy", day.busy],
@@ -270,7 +269,7 @@ const entries = [...log.days].sort(([a], [b]) => b.localeCompare(a));
                                 )}
                               </p>
                               {sport.note && (
-                                <p class="mt-1 font-['Newsreader_Variable',Georgia,serif] text-[16px] leading-[1.6] text-foreground/90">
+                                <p class="mt-1 text-[13px] leading-[1.8] text-(--text)/90">
                                   {sport.note}
                                 </p>
                               )}
@@ -282,7 +281,7 @@ const entries = [...log.days].sort(([a], [b]) => b.localeCompare(a));
                             <p class="text-[13px] text-(--muted)">
                               {label}
                               {reason && (
-                                <span class="font-['Newsreader_Variable',Georgia,serif] text-[16px] text-(--text)/90">
+                                <span class="text-(--text)/90">
                                   {" "}— {reason}
                                 </span>
                               )}
@@ -290,7 +289,7 @@ const entries = [...log.days].sort(([a], [b]) => b.localeCompare(a));
                           ) : null,
                         )}
                         {day.note && (
-                          <p class="font-['Newsreader_Variable',Georgia,serif] text-[16px] leading-[1.6] text-foreground/90">
+                          <p class="text-[13px] leading-[1.8] text-(--text)/90">
                             {day.note}
                           </p>
                         )}

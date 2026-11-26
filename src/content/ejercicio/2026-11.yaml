@@ -3,20 +3,49 @@
 #
 #   gym:                    morning: (same as gym)
 #     pcu: 9, 7, 4          codes: pcu, plr, pd (or any full name)
-#   basketball:            badminton: (same as basketball)
+#   basketball:            badminton / pickleball: (same as basketball)
 #     minutes: 60
 #     note: anything
 #   busy: reason            rest: reason (reason is optional)
 #   note: anything
 
-- date: 2026-11-05  # mon
+- date: 2026-11-03
+  gym:
+    plr: 12, 12
+    pd: 5
+    pcu: 2
+  
+  basketball:
+    minutes: 40
+
+- date: 2026-11-04
+  gym:
+    plr: 12, 12
+    pd: 4
+    opu: 7
+    pcu: 3
+    pu: 0
+
+- date: 2026-11-05
   gym:
     plr: 12, 12
     pd: 5, 4
     opu: 7
     pcu: 2
 
-- date: 2026-11-16  # mon
+- date: 2026-11-09
+  pickleball:
+    minutes: 60
+
+- date: 2026-11-10
+  pickleball:
+    minutes: 90
+  
+- date: 2026-11-15
+  badminton:
+    minutes: 180
+
+- date: 2026-11-16 
   gym:
     plr: 12, 12
     pd: 5
@@ -25,7 +54,7 @@
   basketball:
     minutes: 40
 
-- date: 2026-11-17  # tue
+- date: 2026-11-17 
   gym:
     plr: 12
     opu: 8
@@ -34,7 +63,7 @@
   basketball:
     minutes: 40
 
-- date: 2026-11-18  # wed
+- date: 2026-11-18
   gym:
     plr: 12
     pd: 4
@@ -43,7 +72,7 @@
   basketball:
     minutes: 40
 
-- date: 2026-11-19  # thu
+- date: 2026-11-19 
   gym:
     plr: 12, 12
     pd: 4, 4
@@ -51,7 +80,7 @@
   basketball:
     minutes: 40
 
-- date: 2026-11-23  # mon
+- date: 2026-11-23 
   gym:
     plr: 12, 12
     pd: 5
@@ -61,7 +90,7 @@
     minutes: 40
     note: gap as I didn't play since thursday
 
-- date: 2026-11-25  # wed
+- date: 2026-11-25 
   gym:
     plr: 12, 12
     pd: 5

@@ -143,7 +143,7 @@ const weeknotes = defineCollection({
 //   - date: 2026-11-25
 //     morning:                      a home set, same shape as gym
 //       parallel dips: 12, 10
-//     badminton: { minutes: 45, note: doubles }
+//     badminton: { minutes: 45, note: doubles }   (pickleball: same shape)
 //
 //   - date: 2026-11-26
 //     busy: office till late        or `rest: knees are cooked` — the text
@@ -170,7 +170,8 @@ const exerciseCodes: Record<string, string> = {
   pcu: "parallel chin ups",
   plr: "parallel leg raises",
   pd: "parallel dips",
-  opu: "ordinary push ups"
+  opu: "ordinary push ups",
+  pu: "pull ups"
 };
 const workout = z.record(z.string(), sets).transform((exercises, ctx) => {
   const named: Record<string, number[]> = {};
@@ -242,6 +243,7 @@ const ejercicio = defineCollection({
     morning: workout.optional(),
     basketball: sport.optional(),
     badminton: sport.optional(),
+    pickleball: sport.optional(),
     busy: reason,
     rest: reason,
     note: z.string().optional(),
