@@ -134,9 +134,9 @@ const weeknotes = defineCollection({
 //
 //   - date: 2026-11-24
 //     gym:                          exercise: reps per set, as written in the
-//       parallel chin ups: 9, 7, 4  notepad. any new name becomes a new
-//       parallel dips: 15, 12       exercise on the page — spell it the same
-//     basketball:                   every time
+//       pcu: 9, 7, 4                notepad. codes (pcu, plr, pd) are listed
+//       parallel dips: 15, 12       in exerciseCodes below; any other name
+//     basketball:                   becomes a new exercise on the page
 //       minutes: 60
 //       note: couldn't hit a three
 //
@@ -164,7 +164,28 @@ const sets = z
   .refine((reps) => reps.length > 0 && reps.every(Number.isInteger), {
     message: 'sets should look like "9, 7, 4"',
   });
-const workout = z.record(z.string(), sets);
+// notepad codes → what the page shows. add a line here for a new exercise,
+// or just write the full name in the yaml. codes are case-insensitive
+const exerciseCodes: Record<string, string> = {
+  pcu: "parallel chin ups",
+  plr: "parallel leg raises",
+  pd: "parallel dips",
+  opu: "ordinary push ups"
+};
+const workout = z.record(z.string(), sets).transform((exercises, ctx) => {
+  const named: Record<string, number[]> = {};
+  for (const [code, reps] of Object.entries(exercises)) {
+    const name = exerciseCodes[code.trim().toLowerCase()] ?? code.trim();
+    if (named[name]) {
+      ctx.addIssue({
+        code: "custom",
+        message: `"${name}" is in the same workout twice`,
+      });
+    }
+    named[name] = reps;
+  }
+  return named;
+});
 // strict, so a typo (`basketbal:`, `mins:`) fails the build instead of the
 // day quietly losing it
 const sport = z
