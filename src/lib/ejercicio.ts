@@ -185,7 +185,8 @@ function exerciseStats(days: Map<string, Day>, end: string) {
   }
 
   const from30 = addDays(end, -29);
-  const summarise = (sessions: Session[]) => {
+  const from7 = addDays(end, -6);
+  const summarise =(sessions: Session[]) => {
     if (!sessions.length) return undefined;
     const bestSet = sessions.reduce((best, s) =>
       Math.max(...s.sets) > Math.max(...best.sets) ? s : best,
@@ -208,6 +209,7 @@ function exerciseStats(days: Map<string, Day>, end: string) {
       last: sessions.at(-1)!,
       all: summarise(sessions)!,
       recent: summarise(sessions.filter((s) => s.date >= from30)),
+      week: summarise(sessions.filter((s) => s.date >= from7)),
     }))
     .sort((a, b) => b.all.sessions - a.all.sessions);
 }

@@ -171,7 +171,8 @@ const exerciseCodes: Record<string, string> = {
   plr: "parallel leg raises",
   pd: "parallel dips",
   opu: "ordinary push ups",
-  pu: "pull ups"
+  pu: "pull ups",
+  lr: "leg raises"
 };
 const workout = z.record(z.string(), sets).transform((exercises, ctx) => {
   const named: Record<string, number[]> = {};

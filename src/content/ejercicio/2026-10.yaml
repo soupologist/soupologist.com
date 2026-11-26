@@ -9,7 +9,44 @@
 #   busy: reason            rest: reason (reason is optional)
 #   note: anything
 
+- date: 2026-10-08
+  gym:
+    pd: 3, 4
+    plr: 10, 10
 
+  basketball:
+    minutes: 40
+
+- date: 2026-10-09
+  morning:
+    lr: 10
+
+- date: 2026-10-12
+  gym:
+    opu: 5
+    pcu: 2
+
+  basketball:
+    minutes: 40
+
+- date: 2026-10-13
+  gym:
+    plr: 10, 10
+    pd: 4
+    pcu: 1
+
+  basketball:
+    minutes: 40
+
+- date: 2026-10-14
+  gym:
+    plr: 11
+    pd: 4
+    pcu: 1
+    opu: 5
+
+  basketball:
+    minutes: 40
 
 - date: 2026-10-26
   gym:

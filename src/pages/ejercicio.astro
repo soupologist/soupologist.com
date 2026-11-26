@@ -155,6 +155,7 @@ const entries = [...log.days].sort(([a], [b]) => b.localeCompare(a));
                           {[
                             ["all time", ex.all],
                             ["30 days", ex.recent],
+                            ["7 days", ex.week],
                           ].map(([label, s]) => (
                             <tr class="border-b border-(--border)">
                               <td class="py-2 text-(--muted)">{label as string}</td>
