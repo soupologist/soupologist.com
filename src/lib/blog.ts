@@ -35,7 +35,3 @@ export const shortDate = (post: Post) =>
     .toLowerCase();
 
 export const year = (post: Post) => parse(post).getUTCFullYear();
-
-// ~200 words a minute, never less than 1
-export const readingTime = (post: Post) =>
-  Math.max(1, Math.round((post.body ?? "").split(/\s+/).length / 200));

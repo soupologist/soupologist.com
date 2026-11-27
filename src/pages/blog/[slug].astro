@@ -1,7 +1,7 @@
 ---
 import { render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { getPosts, longDate, readingTime } from "../../lib/blog";
+import { getPosts, longDate } from "../../lib/blog";
 // newsreader for post text — only loaded on blog posts
 import "@fontsource-variable/newsreader/opsz.css";
 import "@fontsource-variable/newsreader/opsz-italic.css";
@@ -53,9 +53,6 @@ const prose = [
       >
 
       <header class="mb-10">
-        <p class="mb-3 font-mono text-xs text-(--muted)">
-          {readingTime(post)} min read
-        </p>
         <h1
           class="mb-3 border-b-2 border-(--border) pb-2 text-[1.8rem] font-medium leading-tight"
         >
