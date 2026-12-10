@@ -35,3 +35,9 @@ export const shortDate = (post: Post) =>
     .toLowerCase();
 
 export const year = (post: Post) => parse(post).getUTCFullYear();
+
+// "december"
+export const month = (post: Post) =>
+  parse(post)
+    .toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" })
+    .toLowerCase();

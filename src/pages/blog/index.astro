@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import {
   getPosts,
+  month,
   shortDate,
   year,
   type Post,
@@ -9,13 +10,14 @@ import {
 // post titles are set in the same serif as the posts themselves
 import "@fontsource-variable/newsreader/opsz.css";
 
-// newest first, grouped by year. a plain list, like a person would write one:
-// the year, then each post as an underlined link with its date after it
+// newest first, grouped by year and then by month. each post is one row:
+// the title on the left, its date on the right in small mono
 const posts = await getPosts();
-const years = new Map<number, Post[]>();
+const years = new Map<number, Map<string, Post[]>>();
 for (const post of posts) {
-  const y = year(post);
-  years.set(y, [...(years.get(y) ?? []), post]);
+  const months = years.get(year(post)) ?? new Map<string, Post[]>();
+  months.set(month(post), [...(months.get(month(post)) ?? []), post]);
+  years.set(year(post), months);
 }
 ---
 
@@ -28,33 +30,40 @@ for (const post of posts) {
         posts.length === 0 ? (
           <p class="text-[15px] text-(--muted)">nothing yet. soon.</p>
         ) : (
-          <div class="font-['Newsreader_Variable',Georgia,serif] text-[18px] leading-relaxed md:text-[19px]">
-            {[...years].map(([y, list]) => (
-              <section class="mb-12 last:mb-0">
-                <h2 class="mb-4 text-2xl font-medium">{y}</h2>
-                <ul class="list-disc space-y-2.5 pl-5 marker:text-(--muted)">
-                  {list.map((post) => (
-                    <li>
-                      <a
-                        href={`/blog/${post.id}`}
-                        class="text-foreground/90 underline decoration-(--border) decoration-1 underline-offset-4 transition-colors hover:text-foreground hover:decoration-(--accent)"
-                      >
-                        {post.data.title}
-                      </a>
-                      <span class="ml-2 whitespace-nowrap text-[15px] text-(--muted)">
-                        {shortDate(post)}
-                      </span>
-                      {post.data.draft && (
-                        <span class="ml-2 font-mono text-xs text-(--accent)">
-                          (draft)
+          [...years].map(([y, months]) => (
+            <section class="mb-14 last:mb-0">
+              <h2 class="mb-6 border-b border-(--border) pb-2 text-2xl font-medium">
+                {y}
+              </h2>
+              {[...months].map(([m, list]) => (
+                <div class="mb-8 last:mb-0">
+                  <h3 class="mb-3 font-mono text-xs uppercase tracking-[0.15em] text-(--muted)">
+                    {m}
+                  </h3>
+                  <ul class="space-y-3">
+                    {list.map((post) => (
+                      <li class="flex items-baseline gap-4">
+                        <a
+                          href={`/blog/${post.id}`}
+                          class="font-['Newsreader_Variable',Georgia,serif] text-[18px] leading-snug text-foreground/90 underline decoration-(--border) decoration-1 underline-offset-4 transition-colors hover:text-foreground hover:decoration-(--accent) md:text-[19px]"
+                        >
+                          {post.data.title}
+                        </a>
+                        {post.data.draft && (
+                          <span class="shrink-0 rounded-sm border border-dashed border-(--muted) px-1.5 py-px font-mono text-[10px] uppercase tracking-[0.12em] text-(--muted)">
+                            draft
+                          </span>
+                        )}
+                        <span class="ml-auto shrink-0 whitespace-nowrap font-mono text-xs tabular-nums text-(--muted)">
+                          {shortDate(post)}
                         </span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </section>
+          ))
         )
       }
     </article>

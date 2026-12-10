@@ -1,11 +1,14 @@
 ---
+// only the blog is live for now. the other pages are still in src/pages,
+// prefixed with _ so astro skips them; drop the _ and uncomment to bring back
 const links = [
-  { label: "now", href: "/now" },
-  { label: "weeknotes", href: "/weeknotes" },
-  { label: "w*rk", href: "/work" },
-  { label: "tierlists", href: "/tierlists" },
+  { label: "blog", href: "/blog" },
+  // { label: "now", href: "/now" },
+  // { label: "weeknotes", href: "/weeknotes" },
+  // { label: "w*rk", href: "/work" },
+  // { label: "tierlists", href: "/tierlists" },
   // { label: "film", href: "/film" },
-  { label: "about", href: "/about" },
+  // { label: "about", href: "/about" },
 ];
 
 // match nested routes too, so /tierlists/biryani still marks "tierlists"
