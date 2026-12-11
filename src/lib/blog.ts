@@ -13,31 +13,10 @@ export async function getPosts(): Promise<Post[]> {
 
 const parse = (post: Post) => new Date(`${post.data.date}T00:00:00Z`);
 
-// "20 november 2026"
-export const longDate = (post: Post) =>
-  parse(post)
-    .toLocaleDateString("en-GB", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-      timeZone: "UTC",
-    })
-    .toLowerCase();
-
-// "20 nov"
+// "Dec 10"
 export const shortDate = (post: Post) =>
-  parse(post)
-    .toLocaleDateString("en-GB", {
-      day: "numeric",
-      month: "short",
-      timeZone: "UTC",
-    })
-    .toLowerCase();
-
-export const year = (post: Post) => parse(post).getUTCFullYear();
-
-// "december"
-export const month = (post: Post) =>
-  parse(post)
-    .toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" })
-    .toLowerCase();
+  parse(post).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
