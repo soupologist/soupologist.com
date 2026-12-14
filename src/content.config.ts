@@ -1,8 +1,9 @@
 import { defineCollection, z } from "astro:content";
-import { glob } from "astro/loaders";
+import { file, glob } from "astro/loaders";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
+import { teamCodes } from "./lib/matchday";
 
 const blog = defineCollection({
   loader: glob({ pattern: "**/*.mdx", base: "./src/content/blog" }),
@@ -12,6 +13,36 @@ const blog = defineCollection({
     // drafts show up in `npm run dev` but never in the built site
     draft: z.boolean().default(false),
   }),
+});
+
+// isl matchday posters at /matchday-art — one list in
+// content/matchday-art/posters.yaml with the images next to it (the format is
+// at the top of that file). entries are keyed by their image name, so no ids
+// to write; `order` is just their place in the file, for same-day ties
+const posters = defineCollection({
+  loader: file("./src/content/matchday-art/posters.yaml", {
+    parser: (text) =>
+      (parseYaml(text) ?? []).map((poster: { image?: string }, order: number) => ({
+        ...poster,
+        order,
+        id: String(poster.image ?? "").replace(/^\.\//, "").replace(/\.\w+$/, ""),
+      })),
+  }),
+  schema: ({ image }) =>
+    z
+      .object({
+        home: z.enum(teamCodes),
+        away: z.enum(teamCodes),
+        date: z.coerce.date(),
+        image: image(),
+        insta: z.url(),
+        note: z.string().optional(),
+        // both filled in by the parser above
+        id: z.string(),
+        order: z.number(),
+      })
+      // so a typo like `notes:` fails the build instead of vanishing
+      .strict(),
 });
 
 const music = defineCollection({
@@ -254,6 +285,7 @@ const ejercicio = defineCollection({
 export const collections = {
   ejercicio,
   blog,
+  posters,
   music,
   now,
   changelog,

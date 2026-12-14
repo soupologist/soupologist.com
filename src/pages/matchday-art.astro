@@ -1,0 +1,305 @@
+---
+import { getCollection } from "astro:content";
+import { Image, getImage } from "astro:assets";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { teams, type TeamCode } from "../lib/matchday";
+// the intro is set in the blog's serif; everything else stays mono
+import "@fontsource-variable/newsreader/opsz.css";
+
+// every isl matchday poster worth keeping, as a grid. tap one for the full
+// poster, the note and the instagram link; filter by club, flip the order.
+// the posters themselves live in content/matchday-art/posters.yaml.
+// without JS the grid is just there, newest first, and each tile links to
+// the full-size image
+const posters = (await getCollection("posters")).sort(
+  (a, b) =>
+    b.data.date.getTime() - a.data.date.getTime() ||
+    a.data.order - b.data.order,
+);
+
+const items = await Promise.all(
+  posters.map(async ({ data }) => ({
+    ...data,
+    title: `${teams[data.home].name} vs ${teams[data.away].name}`,
+    day: data.date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+    }),
+    // what the poster view loads — astro turns it into a webp
+    full: (await getImage({ src: data.image, width: 1400 })).src,
+  })),
+);
+
+// one chip per club that has at least one poster, a–z
+const counts = new Map<TeamCode, number>();
+for (const { home, away } of items) {
+  for (const code of [home, away]) counts.set(code, (counts.get(code) ?? 0) + 1);
+}
+// crests sit in content/matchday-art/crests/<CODE>.png. a club without one
+// just gets a text chip
+const crests = import.meta.glob<ImageMetadata>(
+  "../content/matchday-art/crests/*.png",
+  { eager: true, import: "default" },
+);
+const crestFor = (code: TeamCode) =>
+  crests[`../content/matchday-art/crests/${code}.png`];
+
+const chips = [...counts]
+  .map(([code, count]) => ({
+    code,
+    count,
+    label: teams[code].short,
+    crest: crestFor(code),
+  }))
+  .sort((a, b) => a.label.localeCompare(b.label));
+
+const chip =
+  "flex h-11 items-center gap-2 border border-(--border) px-2.5 transition-colors hover:border-(--muted) hover:text-foreground aria-pressed:border-(--accent) aria-pressed:text-(--accent)";
+---
+
+<BaseLayout
+  title="matchday art"
+  description="the hand-made isl matchday posters, all in one place."
+>
+  <main class="min-h-screen bg-[#070707] text-foreground">
+    <div class="mx-auto max-w-6xl px-6 pb-32 pt-28 md:px-10 md:pt-44">
+      <h1 class="mb-6 text-4xl tracking-loose sm:text-5xl">matchday art</h1>
+      <p
+        class="max-w-2xl font-['Newsreader_Variable',Georgia,serif] text-[18px] leading-[1.65] text-(--text) md:text-[19px]"
+      >
+        For each match of the ISL, the <a
+          href="https://www.instagram.com/indiansuperleague/"
+          target="_blank"
+          rel="noopener"
+          class="underline decoration-(--muted) underline-offset-4 hover:text-(--accent) hover:decoration-(--accent)"
+          >@indiansuperleague</a
+        > account on Instagram puts out specific matchday artwork, often hand drawn and specifically curated for the two teams involved. These pieces are too good to be forgotten after the game and I wanted to make this page here to compile all of them.
+      </p>
+
+      {/* filters + sort — hidden until the script is running */}
+      <div
+        data-controls
+        hidden
+        class="mt-14 flex flex-wrap items-start justify-between gap-x-8 gap-y-4 text-xs"
+      >
+        <div class="flex flex-wrap gap-2" role="group" aria-label="filter by club">
+          <button data-team="" aria-pressed="true" class={chip}>
+            all <span class="text-(--muted)">{items.length}</span>
+          </button>
+          {
+            chips.map(({ code, count, label, crest }) => (
+              // just the crest; the name and count are in the tooltip and
+              // for screen readers
+              <button
+                data-team={code}
+                aria-pressed="false"
+                aria-label={`${label}, ${count}`}
+                title={`${label} · ${count}`}
+                class:list={[chip, crest && "w-11 justify-center px-0"]}
+              >
+                {crest ? (
+                  <Image
+                    src={crest}
+                    alt=""
+                    height={26}
+                    densities={[1, 2, 3]}
+                    class="h-[26px] w-auto"
+                  />
+                ) : (
+                  <span>
+                    {label} <span class="text-(--muted)">{count}</span>
+                  </span>
+                )}
+              </button>
+            ))
+          }
+        </div>
+        <button
+          data-sort
+          class="shrink-0 py-1 uppercase tracking-[0.15em] text-(--muted) transition-colors hover:text-(--accent)"
+        >
+          newest first
+        </button>
+      </div>
+
+      <ul
+        data-grid
+        class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4"
+      >
+        {
+          items.map((item) => (
+            <li
+              data-teams={`${item.home} ${item.away}`}
+              data-title={item.title}
+              data-day={item.day}
+              data-note={item.note ?? ""}
+              data-insta={item.insta}
+              data-full={item.full}
+            >
+              <a href={item.full} data-open class="group block">
+                <Image
+                  src={item.image}
+                  alt={`Matchday artwork for ${item.title}`}
+                  widths={[360, 720]}
+                  sizes="(min-width: 1024px) 270px, (min-width: 768px) 30vw, 45vw"
+                  class="aspect-[3/4] w-full border border-(--border) object-cover transition-opacity group-hover:opacity-80"
+                />
+                <p class="mt-2 text-[13px] leading-snug text-foreground/90 group-hover:text-foreground">
+                  {item.title}
+                </p>
+                <p class="mt-0.5 text-[11px] tabular-nums text-(--muted)">
+                  {item.day}
+                </p>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    {/* the poster view — filled in from the tile that was opened */}
+    <dialog
+      data-viewer
+      class="m-auto max-h-[calc(100dvh-2rem)] w-[min(68rem,calc(100vw-2rem))] overflow-y-auto border border-(--border) bg-[#070707] p-0 text-foreground backdrop:bg-black/85"
+    >
+      <div class="grid md:grid-cols-[minmax(0,1fr)_19rem]">
+        <img
+          data-viewer-img
+          alt=""
+          class="max-h-[85dvh] w-full bg-black object-contain"
+        />
+        <div class="flex flex-col gap-4 p-5 md:p-6">
+          <h2 data-viewer-title class="text-lg leading-snug"></h2>
+          <p
+            data-viewer-day
+            class="-mt-2 text-xs uppercase tracking-[0.15em] text-(--muted)"
+          >
+          </p>
+          <p
+            data-viewer-note
+            class="text-[15px] leading-[1.75] text-(--text)/90 empty:hidden"
+          >
+          </p>
+          <a
+            data-viewer-insta
+            target="_blank"
+            rel="noopener"
+            class="self-start text-xs uppercase tracking-[0.15em] text-(--muted) underline decoration-(--border) underline-offset-4 transition-colors hover:text-(--accent) hover:decoration-(--accent)"
+            >view on instagram ↗</a
+          >
+          <div
+            class="mt-auto flex items-center justify-between gap-4 pt-4 text-xs uppercase tracking-[0.15em] text-(--muted)"
+          >
+            <button data-step="-1" class="transition-colors hover:text-(--accent)">← prev</button>
+            <button data-close class="transition-colors hover:text-(--accent)">close</button>
+            <button data-step="1" class="transition-colors hover:text-(--accent)">next →</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  </main>
+</BaseLayout>
+
+<script>
+  const grid = document.querySelector<HTMLUListElement>("[data-grid]")!;
+  const controls = document.querySelector<HTMLElement>("[data-controls]")!;
+  const chips = [...controls.querySelectorAll<HTMLButtonElement>("[data-team]")];
+  const sortButton = controls.querySelector<HTMLButtonElement>("[data-sort]")!;
+  // in page order, which is newest first
+  const tiles = [...grid.querySelectorAll<HTMLLIElement>(":scope > li")];
+
+  // ?team=FCG keeps a filtered view shareable
+  const params = new URLSearchParams(location.search);
+  let team = params.get("team") ?? "";
+  if (!chips.some((chip) => chip.dataset.team === team)) team = "";
+  let newestFirst = params.get("sort") !== "oldest";
+
+  function apply() {
+    for (const chip of chips) {
+      chip.setAttribute("aria-pressed", String(chip.dataset.team === team));
+    }
+    for (const tile of newestFirst ? tiles : [...tiles].reverse()) {
+      tile.hidden = team !== "" && !tile.dataset.teams!.split(" ").includes(team);
+      grid.append(tile);
+    }
+    sortButton.textContent = newestFirst ? "newest first" : "oldest first";
+
+    const url = new URL(location.href);
+    if (team) url.searchParams.set("team", team);
+    else url.searchParams.delete("team");
+    if (newestFirst) url.searchParams.delete("sort");
+    else url.searchParams.set("sort", "oldest");
+    history.replaceState(null, "", url);
+  }
+
+  for (const chip of chips) {
+    chip.addEventListener("click", () => {
+      // tapping the active club again goes back to all
+      team = chip.dataset.team === team ? "" : chip.dataset.team!;
+      apply();
+    });
+  }
+  sortButton.addEventListener("click", () => {
+    newestFirst = !newestFirst;
+    apply();
+  });
+  controls.hidden = false;
+  apply();
+
+  // the poster view. prev/next walk whatever the grid is showing right now
+  const viewer = document.querySelector<HTMLDialogElement>("[data-viewer]")!;
+  const img = viewer.querySelector<HTMLImageElement>("[data-viewer-img]")!;
+  const title = viewer.querySelector<HTMLElement>("[data-viewer-title]")!;
+  const day = viewer.querySelector<HTMLElement>("[data-viewer-day]")!;
+  const note = viewer.querySelector<HTMLElement>("[data-viewer-note]")!;
+  const insta = viewer.querySelector<HTMLAnchorElement>("[data-viewer-insta]")!;
+  let current: HTMLLIElement | null = null;
+
+  const shown = () =>
+    [...grid.querySelectorAll<HTMLLIElement>(":scope > li")].filter((t) => !t.hidden);
+
+  function show(tile: HTMLLIElement) {
+    current = tile;
+    const data = tile.dataset;
+    img.src = data.full!;
+    img.alt = `Matchday artwork for ${data.title}`;
+    title.textContent = data.title!;
+    day.textContent = data.day!;
+    note.textContent = data.note!;
+    insta.href = data.insta!;
+    if (!viewer.open) viewer.showModal();
+  }
+
+  function step(by: number) {
+    const list = shown();
+    if (!current || list.length === 0) return;
+    const at = list.indexOf(current);
+    show(list[(at + by + list.length) % list.length]);
+  }
+
+  grid.addEventListener("click", (event) => {
+    const link = (event.target as Element).closest("[data-open]");
+    if (!link) return;
+    event.preventDefault();
+    show(link.closest("li")!);
+  });
+  for (const button of viewer.querySelectorAll<HTMLButtonElement>("[data-step]")) {
+    button.addEventListener("click", () => step(Number(button.dataset.step)));
+  }
+  viewer.querySelector("[data-close]")!.addEventListener("click", () => viewer.close());
+  // a click on the dimmed backdrop lands on the dialog itself
+  viewer.addEventListener("click", (event) => {
+    if (event.target === viewer) viewer.close();
+  });
+  viewer.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") step(-1);
+    if (event.key === "ArrowRight") step(1);
+  });
+  viewer.addEventListener("close", () => {
+    // back to the tile that was open, so keyboard users don't lose their place
+    current?.querySelector<HTMLElement>("[data-open]")?.focus();
+    current = null;
+  });
+</script>

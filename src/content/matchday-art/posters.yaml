@@ -1,0 +1,106 @@
+# every poster on /matchday-art. newest at the top (the page sorts by date
+# anyway; posters from the same day keep the order they have here).
+#
+#   - home: MBSG                 team codes from src/lib/matchday.ts — a new
+#     away: BFC                  club needs a line there first
+#     date: 2026-12-09           the match date
+#     image: ./MBSG-BFC.jpg      sits in this folder; any size or format
+#     insta: https://www.instagram.com/p/…/
+#     note: what you think       optional
+
+- home: MBSG
+  away: BFC
+  date: 2026-12-09
+  image: ./MBSG-BFC.jpg
+  insta: https://www.instagram.com/p/Dgt0E2Ih_jT/
+  note: This was a clash at the top of table with first placed Mohun Bagan taking on second placed Bengaluru FC.
+
+- home: OFC
+  away: FCG
+  date: 2026-12-09
+  image: ./OFC-FCG.jpg
+  insta: https://www.instagram.com/p/DgtrUfgh-39/
+  note: This one has the icons of both the teams, with the gaur (Indian bison) representing FC Goa and the wheel for Odisha FC, coming from the Konark Sun Temple. Pretty cool.
+
+- home: NEUFC
+  away: CFC
+  date: 2026-12-06
+  image: ./NEUFC-CFC.jpg
+  insta: https://www.instagram.com/p/Dgl8KX3h3c_/
+  note: This one's simple, but still very elegant. NorthEast United uses wolf symbolism for their players despite their nickname being the Highlanders, so that's being shown in this graphic.
+
+- home: KBFC
+  away: CBFC
+  date: 2026-12-06
+  image: ./KBFC-CBFC.jpg
+  insta: https://www.instagram.com/p/DgmCA0Ah2xv/
+  note: The negative space being another elephant is so cool.
+
+- home: OFC
+  away: BFC
+  date: 2026-12-04
+  image: ./OFC-BFC.jpg
+  insta: https://www.instagram.com/p/DggzKXfBzrM/
+  note: This one is so beautifully detailed with cute little drawings of all the players.
+
+- home: EBFC
+  away: MBSG
+  date: 2026-11-29
+  image: ./EBFC-MBSG.jpg
+  insta: https://www.instagram.com/p/DgT5Oy_xRHf/
+
+- home: FCG
+  away: KBFC
+  date: 2026-11-29
+  image: ./FCG-KBFC.jpg
+  insta: https://www.instagram.com/p/DgT-4gqxC84/
+  note: This one is so simple but so elegant, with the two animals facing off and being composed of what seem to be words related to the clubs. If you look closely, the elephant one has Malayalam script in it. But also it looks like the words are there throughout the whole design but just indistinguishable in the blue background.
+
+- home: CBFC
+  away: MBSG
+  date: 2026-11-22
+  image: ./CBFC-MBSG.jpg
+  insta: https://www.instagram.com/p/DgB95PPRzhR/
+  note: This one's cool with both players tryna catch the same fish in the sea. Also worth noting that fish is quite a big part of both Goa's and Bengal's cultures. big brain.
+
+- home: BFC
+  away: MCFC
+  date: 2026-11-20
+  image: ./BFC-MCFC.jpg
+  insta: https://www.instagram.com/p/Df82e_ox350/
+  note: This one's not too interesting. They just tryna say Mumbai City has the key to cracking Bengaluru's fortress in the Kanteerava. I've actually been to this match and spoiler alert, they don't.
+
+- home: KSHI
+  away: SCD
+  date: 2026-11-07
+  image: ./KSHI-SCD.jpg
+  insta: https://www.instagram.com/p/DfbSFouRnLl/
+  note: I believe November 8th was Diwali, which explains this poster. It's nice and elegant.
+
+- home: FCG
+  away: BFC
+  date: 2026-11-06
+  image: ./FCG-BFC.jpg
+  insta: https://www.instagram.com/p/DfYwsINxc_c/
+  note: Both the teams sharpening their tools, with the Gaur of FC Goa and the Gandaberunda of Bengaluru FC.
+
+- home: KSHI
+  away: FCG
+  date: 2026-11-01
+  image: ./KSHI-FCG.jpg
+  insta: https://www.instagram.com/p/DfL6yBdxoz6/
+  note: Not too big of a fan of this one, but still appreciate that it was hand drawn. I find it funny how detailed the Kashi side is and how simple the Goa side is.
+
+- home: KBFC
+  away: MCFC
+  date: 2026-10-25
+  image: ./KBFC-MCFC.jpg
+  insta: https://www.instagram.com/p/De59waXxaWr/
+  note: This one is absolutely mesmerising and probably what made me want to start collecting these in the first place.
+
+- home: CBFC
+  away: PFC
+  date: 2026-10-25
+  image: ./CBFC-PFC.jpg
+  insta: https://www.instagram.com/p/De566onxLrG/
+  note: This one's not hand drawn but still a good composition and a great photoshop job.
