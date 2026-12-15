@@ -8,6 +8,20 @@
 #     insta: https://www.instagram.com/p/…/
 #     note: what you think       optional
 
+- home: KBFC
+  away: PFC
+  date: 2026-12-14
+  image: ./KBFC-PFC.jpg
+  insta: https://www.instagram.com/p/Dg6o0iURPMz/
+  note: very cool with the lion in the centre and the gladiator touch.
+
+- home: CBFC
+  away: FCG
+  date: 2026-12-13
+  image: ./CBFC-FCG.jpg
+  insta: https://www.instagram.com/p/Dg4BimJR7Fb/
+  note: The first ever Goan derby in the ISL, and this shows the two lads facing off on the coast side.
+
 - home: MBSG
   away: BFC
   date: 2026-12-09
@@ -56,6 +70,18 @@
   insta: https://www.instagram.com/p/DgT-4gqxC84/
   note: This one is so simple but so elegant, with the two animals facing off and being composed of what seem to be words related to the clubs. If you look closely, the elephant one has Malayalam script in it. But also it looks like the words are there throughout the whole design but just indistinguishable in the blue background.
 
+- home: KSHI
+  away: CBFC
+  date: 2026-11-27
+  image: ./KSHI-CBFC.jpg
+  insta: https://www.instagram.com/p/DgOxN0mRFMH/
+
+- home: NEUFC
+  away: SCD
+  date: 2026-11-24
+  image: ./NEUFC-SCD.jpg
+  insta: https://www.instagram.com/p/DgHEUlrxezv/
+
 - home: CBFC
   away: MBSG
   date: 2026-11-22
@@ -91,6 +117,12 @@
   insta: https://www.instagram.com/p/DfL6yBdxoz6/
   note: Not too big of a fan of this one, but still appreciate that it was hand drawn. I find it funny how detailed the Kashi side is and how simple the Goa side is.
 
+- home: NEUFC
+  away: BFC
+  date: 2026-10-30
+  image: ./NEUFC-BFC.jpg
+  insta: https://www.instagram.com/p/DfGo6dxBsl-/
+
 - home: KBFC
   away: MCFC
   date: 2026-10-25
@@ -104,3 +136,33 @@
   image: ./CBFC-PFC.jpg
   insta: https://www.instagram.com/p/De566onxLrG/
   note: This one's not hand drawn but still a good composition and a great photoshop job.
+
+- home: KSHI
+  away: EBFC
+  date: 2026-10-23
+  image: ./KSHI-EBFC.jpg
+  insta: https://www.instagram.com/p/De0tY3ORdCl/
+
+- home: PFC
+  away: MCFC
+  date: 2026-10-19
+  image: ./PFC-MCFC.jpg
+  insta: https://www.instagram.com/p/DeqfWX3RVJ9/
+
+- home: KSHI
+  away: OFC
+  date: 2026-10-17
+  image: ./KSHI-OFC.jpg
+  insta: https://www.instagram.com/p/DelQQJjRON7/
+
+- home: NEUFC
+  away: MBSG
+  date: 2026-10-12
+  image: ./NEUFC-MBSG.jpg
+  insta: https://www.instagram.com/p/DeYoP3vxo3L/
+
+- home: BFC
+  away: SCD
+  date: 2026-10-10
+  image: ./BFC-SCD.jpg
+  insta: https://www.instagram.com/p/DeTKfiLRO65/
