@@ -18,12 +18,14 @@ const path = Astro.url.pathname.replace(/\/$/, "");
 const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 
+{/* the bar spans the page but only its links take clicks, so the empty
+    middle never swallows taps meant for what's scrolled underneath */}
 <header
-  class="fixed left-0 top-0 z-50 flex w-full items-center justify-between px-6 py-5 font-mono md:px-10 md:py-7"
+  class="pointer-events-none fixed left-0 top-0 z-50 flex w-full items-center justify-between px-6 py-5 font-mono md:px-10 md:py-7"
 >
-  <a href="/" class="text-sm tracking-[-0.04em]">soupologist</a>
+  <a href="/" class="pointer-events-auto text-sm tracking-[-0.04em]">soupologist</a>
 
-  <nav class="flex items-center gap-5 text-xs">
+  <nav class="pointer-events-auto flex items-center gap-5 text-xs">
     {
       links.map((link) => (
         <a
