@@ -8,12 +8,24 @@
 #     insta: https://www.instagram.com/p/…/
 #     note: what you think       optional
 
+- home: BFC
+  away: EBFC
+  date: 2026-12-16
+  image: ./BFC-EBFC.jpg
+  insta: https://www.instagram.com/p/DhCZm-KRtne/
+
+- home: CFC
+  away: KSHI
+  date: 2026-12-15
+  image: ./CFC-KSHI.jpg
+  insta: https://www.instagram.com/p/Dg_wLI9R3KU/
+
 - home: KBFC
   away: PFC
   date: 2026-12-14
   image: ./KBFC-PFC.jpg
   insta: https://www.instagram.com/p/Dg6o0iURPMz/
-  note: very cool with the gladiator feeling of the lion in the centre. Kochi is known for bring the most crowd this year so this is valid.
+  note: very cool with the gladiator feeling of the lion in the centre. Kochi is known for bringing the most crowd this year so this is valid.
 
 - home: CBFC
   away: FCG
