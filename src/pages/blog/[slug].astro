@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getPosts } from "../../lib/blog";
+import Note from "../../components/mdx/Note.astro";
 // newsreader for post text — only loaded on blog posts
 import "@fontsource-variable/newsreader/opsz.css";
 import "@fontsource-variable/newsreader/opsz-italic.css";
@@ -54,7 +55,7 @@ const prose = [
       </header>
 
       <div class={prose}>
-        <Content />
+        <Content components={{ Note }} />
       </div>
 
       {/* every post signs off with "subham" in telugu, flanked by rules */}

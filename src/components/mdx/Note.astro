@@ -1,0 +1,23 @@
+---
+// a boxed aside for blog posts: a small label strip on top, then the note.
+// styled after the callouts on ankursethi.com, recoloured for this site.
+// usage in mdx: <Note>text</Note> or <Note label="update">text</Note>
+interface Props {
+  label?: string;
+}
+const { label = "note" } = Astro.props;
+---
+
+<aside
+  role="note"
+  class="my-8! overflow-hidden rounded-md border border-(--accent)/25 bg-(--accent)/[0.04] text-[15px] leading-[1.6] md:text-[16px]"
+>
+  <div
+    class="border-b border-(--accent)/20 bg-(--accent)/10 px-5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.15em] text-(--accent)"
+  >
+    {label}
+  </div>
+  <div class="space-y-3 px-5 py-3.5 text-(--text)">
+    <slot />
+  </div>
+</aside>
