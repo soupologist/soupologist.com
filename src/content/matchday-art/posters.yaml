@@ -9,6 +9,18 @@
 #     note: what you think       optional
 
 - home: BFC
+  away: PFC
+  date: 2026-12-22
+  image: ./BFC-PFC.jpg
+  insta: https://www.instagram.com/p/DhPNPsgEeNm/
+
+- home: FCG
+  away: MBSG
+  date: 2026-12-22
+  image: ./FCG-MBSG.jpg
+  insta: https://www.instagram.com/p/DhPNPsgEeNm/
+
+- home: BFC
   away: EBFC
   date: 2026-12-16
   image: ./BFC-EBFC.jpg
