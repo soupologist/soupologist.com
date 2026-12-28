@@ -1,7 +1,6 @@
 ---
 name: Masala Munch
 tier: A
-date: 2026-10-09
 logo: ./masala-munch.webp
 ---
 

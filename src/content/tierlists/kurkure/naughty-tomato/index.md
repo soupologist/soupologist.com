@@ -1,7 +1,6 @@
 ---
 name: Naughty Tomato
 tier: C
-date: 2026-10-09
 logo: ./naughty-tomato.avif
 ---
 

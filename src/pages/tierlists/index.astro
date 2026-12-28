@@ -1,11 +1,12 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getTierlists } from "../../lib/tierlists";
 // same serif rows as the blog index
 import "@fontsource-variable/newsreader/opsz.css";
 
 // every tier list, with how many entries each has so far
-const lists = await getCollection("tierlists");
+const lists = await getTierlists();
 const items = await getCollection("tieritems");
 const count = (id: string) => items.filter((item) => item.id.startsWith(`${id}/`)).length;
 ---
@@ -25,6 +26,11 @@ const count = (id: string) => items.filter((item) => item.id.startsWith(`${id}/`
               >
                 {list.data.title}
               </a>
+              {list.data.draft && (
+                <span class="shrink-0 rounded-sm border border-dashed border-(--muted) px-1.5 py-px font-mono text-[10px] uppercase tracking-[0.12em] text-(--muted)">
+                  draft
+                </span>
+              )}
               <span class="ml-auto shrink-0 whitespace-nowrap font-mono text-xs tabular-nums text-(--muted)">
                 {count(list.id)} ranked
               </span>

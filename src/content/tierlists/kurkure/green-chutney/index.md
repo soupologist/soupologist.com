@@ -1,7 +1,6 @@
 ---
 name: Green Chutney
 tier: D
-date: 2026-10-09
 logo: ./green-chutney.jpg
 ---
 

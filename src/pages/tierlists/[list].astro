@@ -4,6 +4,7 @@ import { Image } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import TierBoard from "../../components/TierBoard.astro";
 import { prose } from "../../lib/prose";
+import { getTierlists } from "../../lib/tierlists";
 // set like a blog post: newsreader for the words, mono for the small stuff
 import "@fontsource-variable/newsreader/opsz.css";
 import "@fontsource-variable/newsreader/opsz-italic.css";
@@ -12,7 +13,7 @@ import "@fontsource-variable/newsreader/opsz-italic.css";
 // set by the list's index.md. after each entry comes the board as it stood at that
 // point, so the last one is the finished list
 export async function getStaticPaths() {
-  const lists = await getCollection("tierlists");
+  const lists = await getTierlists();
   return lists.map((list) => ({ params: { list: list.id }, props: { list } }));
 }
 
@@ -20,7 +21,7 @@ const { list } = Astro.props;
 const { title, tiers, order } = list.data;
 const { Content: Intro } = await render(list);
 
-// the list's own `order` first, then whatever isn't in it by date
+// the list's own `order` first, then whatever isn't in it, a–z
 const slugOf = (id: string) => id.split("/")[1];
 const place = (id: string) => {
   const index = order.indexOf(slugOf(id));
@@ -31,7 +32,7 @@ const entries = (
 ).sort(
   (a, b) =>
     place(a.id) - place(b.id) ||
-    a.data.date.getTime() - b.data.date.getTime() || a.id.localeCompare(b.id),
+    a.id.localeCompare(b.id),
 );
 
 for (const slug of order) {

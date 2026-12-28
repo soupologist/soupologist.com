@@ -104,7 +104,7 @@ const work = defineCollection({
 //   tierlists/biryani/paradise/index.md     one entry: frontmatter + write-up,
 //   tierlists/biryani/paradise/1.jpg        with its photos sitting next to it
 // entries show in the order they're listed under `order` in the list's index.md
-// (by folder name). anything not listed goes after those, oldest `date` first
+// (by folder name). anything not listed goes after those, a–z
 const tierlists = defineCollection({
   loader: glob({
     pattern: "*/index.md",
@@ -115,6 +115,8 @@ const tierlists = defineCollection({
     title: z.string(),
     tiers: z.array(z.string()).default(["S", "A", "B", "C", "D", "F"]),
     order: z.array(z.string()).default([]),
+    // drafts show up in `npm run dev` but never in the built site
+    draft: z.boolean().default(false),
   }),
 });
 
@@ -129,7 +131,6 @@ const tieritems = defineCollection({
     z.object({
       name: z.string(),
       tier: z.string(),
-      date: z.coerce.date(),
       place: z.string().optional(),
       // what the tile on the board shows — shrunk to tile size, so any
       // resolution is fine

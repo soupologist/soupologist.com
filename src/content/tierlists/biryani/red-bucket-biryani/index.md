@@ -1,7 +1,6 @@
 ---
 name: Red Bucket Biryani
 tier: C
-date: 2026-10-09
 place: shamirpet, hyderabad
 logo: ./red-bucket-biryani-logo.png
 ---

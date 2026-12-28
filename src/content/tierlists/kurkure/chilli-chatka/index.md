@@ -1,7 +1,6 @@
 ---
 name: Chilli Chatka
 tier: S
-date: 2026-10-09
 logo: ./chilli-chatka.jpg
 ---
 

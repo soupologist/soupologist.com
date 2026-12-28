@@ -1,7 +1,6 @@
 ---
 name: Shadab Cafe
 tier: S
-date: 2026-10-09
 place: old city, hyderabad
 logo: ./shadab-cafe-logo.png
 ---
