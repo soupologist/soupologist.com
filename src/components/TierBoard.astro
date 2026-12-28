@@ -1,0 +1,79 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+
+// the tier board as it stood after one entry: everything ranked up to then,
+// with the newest tile lit. tiles link to their write-ups; dragging them is
+// handled by the script in pages/tierlists/[list].astro
+interface Props {
+  tiers: { name: string; color: string }[];
+  items: {
+    slug: string;
+    name: string;
+    tier: string;
+    place?: string;
+    logo?: ImageMetadata;
+    photos: ImageMetadata[];
+  }[];
+  // slug of the tile to keep lit; leave out to light them all
+  current?: string;
+}
+
+const { tiers, items, current } = Astro.props;
+---
+
+<div class="border border-black bg-black font-mono">
+  {tiers.map((tier) => (
+    <div class="flex min-h-12 border-b border-black last:border-b-0 md:min-h-16">
+      <div
+        class="flex w-12 shrink-0 items-center justify-center p-1 text-center text-sm break-words text-[#1a1a17] md:w-16 md:text-lg"
+        style={`background:${tier.color}`}
+      >
+        {tier.name}
+      </div>
+      <div
+        data-row
+        class="flex flex-1 flex-wrap content-start bg-[#1a1a17] transition-colors data-[over]:bg-[#2c2c28]"
+      >
+        {items
+          .filter((item) => item.tier === tier.name)
+          .map((item) => (
+            <a
+              data-chip
+              href={`#${item.slug}`}
+              draggable="false"
+              title={item.place ? `${item.name} — ${item.place}` : item.name}
+              class:list={[
+                "relative block h-12 min-w-12 cursor-grab touch-none overflow-hidden transition-opacity select-none hover:opacity-80 active:cursor-grabbing md:h-16 md:min-w-16",
+                current && item.slug !== current && "opacity-35",
+              ]}
+            >
+              {item.logo ? (
+                // logos keep their shape — full tile height, natural width
+                <Image
+                  src={item.logo}
+                  alt={item.name}
+                  height={160}
+                  draggable="false"
+                  class="h-full w-auto max-w-none"
+                />
+              ) : item.photos[0] ? (
+                <Image
+                  src={item.photos[0]}
+                  alt={item.name}
+                  width={160}
+                  height={160}
+                  draggable="false"
+                  class="h-full w-full object-cover"
+                />
+              ) : (
+                <span class="flex h-full w-full items-center justify-center bg-[#2c2c28] p-1 text-center text-[10px] leading-tight text-[#e8e5dd]">
+                  {item.name}
+                </span>
+              )}
+            </a>
+          ))}
+      </div>
+    </div>
+  ))}
+</div>

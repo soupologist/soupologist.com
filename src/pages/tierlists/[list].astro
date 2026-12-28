@@ -1,0 +1,233 @@
+---
+import { getCollection, render } from "astro:content";
+import { Image } from "astro:assets";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import TierBoard from "../../components/TierBoard.astro";
+import { prose } from "../../lib/prose";
+// set like a blog post: newsreader for the words, mono for the small stuff
+import "@fontsource-variable/newsreader/opsz.css";
+import "@fontsource-variable/newsreader/opsz-italic.css";
+
+// one page per tier list, read top to bottom like a blog post, in the order
+// set by the list's index.md. after each entry comes the board as it stood at that
+// point, so the last one is the finished list
+export async function getStaticPaths() {
+  const lists = await getCollection("tierlists");
+  return lists.map((list) => ({ params: { list: list.id }, props: { list } }));
+}
+
+const { list } = Astro.props;
+const { title, tiers, order } = list.data;
+const { Content: Intro } = await render(list);
+
+// the list's own `order` first, then whatever isn't in it by date
+const slugOf = (id: string) => id.split("/")[1];
+const place = (id: string) => {
+  const index = order.indexOf(slugOf(id));
+  return index === -1 ? order.length : index;
+};
+const entries = (
+  await getCollection("tieritems", (item) => item.id.startsWith(`${list.id}/`))
+).sort(
+  (a, b) =>
+    place(a.id) - place(b.id) ||
+    a.data.date.getTime() - b.data.date.getTime() || a.id.localeCompare(b.id),
+);
+
+for (const slug of order) {
+  if (!entries.some((entry) => slugOf(entry.id) === slug)) {
+    throw new Error(`tierlists/${list.id}: "${slug}" is in order but has no folder`);
+  }
+}
+
+for (const entry of entries) {
+  if (!tiers.includes(entry.data.tier)) {
+    throw new Error(
+      `tierlists/${entry.id}: tier "${entry.data.tier}" isn't one of ${tiers.join(", ")}`,
+    );
+  }
+}
+
+const items = await Promise.all(
+  entries.map(async (entry) => ({
+    ...entry.data,
+    slug: slugOf(entry.id),
+    Content: (await render(entry)).Content,
+  })),
+);
+
+// classic tiermaker pastels, top to bottom; lists with more tiers keep going
+// round the wheel
+const tierColors = [
+  "#ff7f7f", "#ffbf7f", "#ffdf7f", "#ffff7f", "#bfff7f", "#7fff7f",
+  "#7fffff", "#7fbfff", "#7f7fff", "#ff7fff", "#bf7fbf",
+];
+const tierColor = (index: number) => tierColors[Math.min(index, tierColors.length - 1)];
+const board = tiers.map((name, index) => ({ name, color: tierColor(index) }));
+---
+
+<BaseLayout title={title}>
+  <main class="min-h-screen bg-[#070707] text-foreground">
+    <article
+      data-tierlist
+      class="mx-auto max-w-[38rem] px-6 pb-32 pt-28 font-['Newsreader_Variable',Georgia,serif] md:pt-44"
+    >
+      <header class="mb-10">
+        <h1
+          class="border-b-2 border-(--border) pb-2 text-[1.8rem] font-medium leading-tight"
+        >
+          {title}
+        </h1>
+        <div class={`mt-6 empty:hidden ${prose}`}><Intro /></div>
+      </header>
+
+      {items.length === 0 && <p class="text-(--muted)">nothing ranked yet.</p>}
+
+      {items.map((item, i) => {
+        const last = i === items.length - 1;
+        return (
+          <>
+            <section id={item.slug} class="scroll-mt-24">
+              <div class="mb-4 flex items-center gap-3">
+                <span
+                  class="flex h-9 min-w-9 shrink-0 items-center justify-center px-1 font-mono text-base text-[#1a1a17]"
+                  style={`background:${tierColor(tiers.indexOf(item.tier))}`}
+                >
+                  {item.tier}
+                </span>
+                <div>
+                  <h2 class="text-xl font-medium leading-tight tracking-tight md:text-2xl">
+                    {item.name}
+                  </h2>
+                  {item.place && (
+                    <p class="mt-1 font-mono text-xs text-(--muted)">{item.place}</p>
+                  )}
+                </div>
+              </div>
+
+              {item.photos.length > 0 && (
+                <div class="-mx-6 mb-6 flex snap-x gap-3 overflow-x-auto px-6 md:mx-0 md:px-0">
+                  {item.photos.map((photo, n) => (
+                    <Image
+                      src={photo}
+                      alt={`${item.name}, photo ${n + 1}`}
+                      width={640}
+                      class="h-56 w-auto max-w-none shrink-0 snap-start rounded-md border border-(--border) object-cover"
+                    />
+                  ))}
+                </div>
+              )}
+
+              <div class={prose}>
+                <item.Content />
+              </div>
+            </section>
+
+            <div data-board class="my-10">
+              <TierBoard
+                tiers={board}
+                items={items.slice(0, i + 1)}
+                current={last ? undefined : item.slug}
+              />
+            </div>
+          </>
+        );
+      })}
+    </article>
+
+    {/* the board looks draggable. it isn't. (gif from tenor, converted to an
+        animated webp at half the size; lazy so it only loads for draggers) */}
+    <dialog
+      data-nuh-uh
+      class="m-auto max-w-[min(28rem,calc(100vw-2rem))] border border-(--border) bg-[#070707] p-0 text-foreground backdrop:bg-black/75"
+    >
+      <div class="p-4">
+        <img
+          src="/images/kanye-nuh-uh.webp"
+          width="374"
+          height="211"
+          loading="lazy"
+          alt="kanye west: excuse me, was you saying something? uh-uh, you can't tell me nothing"
+          class="mb-4 w-full"
+        />
+        <p class="mb-5 text-sm leading-relaxed">
+          excuse me, was you saying something?<br />
+          uh-uh, you can't tell me nothing.
+        </p>
+        <form method="dialog" class="flex justify-end">
+          <button class="text-xs uppercase tracking-[0.15em] text-(--muted) transition-colors hover:text-(--accent)">
+            my bad
+          </button>
+        </form>
+      </div>
+    </dialog>
+  </main>
+</BaseLayout>
+
+<script>
+  // tiles can be picked up and dragged around like a real tier maker — but on
+  // release they spring back home and kanye explains why. a plain click just
+  // follows the link to the write-up
+  const chips = document.querySelectorAll<HTMLAnchorElement>("[data-tierlist] [data-chip]");
+  const nuhUh = document.querySelector<HTMLDialogElement>("[data-nuh-uh]");
+  let draggedAt = -Infinity;
+
+  nuhUh?.addEventListener("click", (event) => {
+    if (event.target === nuhUh) nuhUh.close(); // backdrop
+  });
+
+  chips.forEach((chip) => {
+    chip.addEventListener("click", (event) => {
+      if (performance.now() - draggedAt < 400) event.preventDefault(); // that was a drag
+    });
+
+    chip.addEventListener("pointerdown", (down) => {
+      if (down.button !== 0) return;
+      let dragging = false;
+      let over: HTMLElement | null = null;
+
+      const move = (event: PointerEvent) => {
+        const dx = event.clientX - down.clientX;
+        const dy = event.clientY - down.clientY;
+        if (!dragging && Math.hypot(dx, dy) < 6) return;
+        if (!dragging) {
+          dragging = true;
+          // let elementFromPoint see through the tile to the row beneath
+          chip.style.pointerEvents = "none";
+          chip.style.zIndex = "20";
+          chip.style.transition = "none";
+          chip.style.boxShadow = "0 12px 30px rgba(0,0,0,0.6)";
+        }
+        chip.style.transform = `translate(${dx}px, ${dy}px) scale(1.08) rotate(-3deg)`;
+
+        const row = document
+          .elementFromPoint(event.clientX, event.clientY)
+          ?.closest<HTMLElement>("[data-row]") ?? null;
+        if (row !== over) {
+          over?.removeAttribute("data-over");
+          row?.setAttribute("data-over", "");
+          over = row;
+        }
+      };
+
+      const up = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        window.removeEventListener("pointercancel", up);
+        over?.removeAttribute("data-over");
+        if (!dragging) return;
+
+        draggedAt = performance.now();
+        chip.style.transition = "transform 350ms cubic-bezier(0.3, 1.5, 0.5, 1), box-shadow 350ms";
+        chip.style.transform = "";
+        chip.style.boxShadow = "";
+        setTimeout(() => (chip.style.cssText = ""), 350);
+        if (nuhUh && !nuhUh.open) nuhUh.showModal();
+      };
+
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", up);
+    });
+  });
+</script>

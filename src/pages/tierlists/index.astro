@@ -1,6 +1,8 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+// same serif rows as the blog index
+import "@fontsource-variable/newsreader/opsz.css";
 
 // every tier list, with how many entries each has so far
 const lists = await getCollection("tierlists");
@@ -10,24 +12,22 @@ const count = (id: string) => items.filter((item) => item.id.startsWith(`${id}/`
 
 <BaseLayout title="tierlists">
   <main class="min-h-screen bg-[#070707] text-foreground">
-    <article class="mx-auto max-w-2xl px-6 pb-32 pt-36 md:px-10 md:pt-44">
+    <article class="mx-auto max-w-2xl px-6 pb-32 pt-28 md:px-10 md:pt-44">
       <h1 class="mb-16 text-4xl tracking-loose sm:text-5xl">tierlists</h1>
 
-      <ul class="divide-y divide-(--border) border-y border-(--border)">
+      <ul class="space-y-3">
         {
           lists.map((list) => (
-            <li>
+            <li class="flex items-baseline gap-4">
               <a
                 href={`/tierlists/${list.id}`}
-                class="group flex items-baseline justify-between gap-6 py-6"
+                class="font-['Newsreader_Variable',Georgia,serif] text-[18px] leading-snug text-foreground/90 underline decoration-(--border) decoration-1 underline-offset-4 transition-colors hover:text-foreground hover:decoration-(--accent) md:text-[19px]"
               >
-                <span class="text-3xl transition-colors group-hover:text-(--accent)">
-                  {list.data.title}
-                </span>
-                <span class="shrink-0 text-xs uppercase tracking-[0.15em] text-(--muted)">
-                  {count(list.id)} ranked
-                </span>
+                {list.data.title}
               </a>
+              <span class="ml-auto shrink-0 whitespace-nowrap font-mono text-xs tabular-nums text-(--muted)">
+                {count(list.id)} ranked
+              </span>
             </li>
           ))
         }

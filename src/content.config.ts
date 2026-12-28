@@ -103,8 +103,8 @@ const work = defineCollection({
 //                                           paragraph → /tierlists/biryani
 //   tierlists/biryani/paradise/index.md     one entry: frontmatter + write-up,
 //   tierlists/biryani/paradise/1.jpg        with its photos sitting next to it
-// entries are revealed in `date` order (when you ranked it), so a new one just
-// needs today's date
+// entries show in the order they're listed under `order` in the list's index.md
+// (by folder name). anything not listed goes after those, oldest `date` first
 const tierlists = defineCollection({
   loader: glob({
     pattern: "*/index.md",
@@ -114,6 +114,7 @@ const tierlists = defineCollection({
   schema: z.object({
     title: z.string(),
     tiers: z.array(z.string()).default(["S", "A", "B", "C", "D", "F"]),
+    order: z.array(z.string()).default([]),
   }),
 });
 
