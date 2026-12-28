@@ -1,6 +1,7 @@
 ---
 name: Koramangala SOCIAL
 tier: B
+logo: ./Bengaluru_Koramangala.png
 ---
 
 Koramangala SOCIAL hosts Raver India's Cosmic Rising that happens once a month and is themed around star signs. It's sort of a chill sundowner with house music being the focal point. I've only been once and didn't stay as long as I would've liked so temporarily putting this here.

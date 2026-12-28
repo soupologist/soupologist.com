@@ -1,6 +1,7 @@
 ---
 name: Indiranagar SOCIAL
 tier: A
+logo: ./Bengaluru_Indiranagar.png
 ---
 
 Indiranagar SOCIAL is actually the home of DnBIndia, the drum and bass community of India. On the last friday of every month, they host Bangalore Massive where we get nonstop bass music for hours on end and a genuinely great crowd who's there for the love of the game. 
