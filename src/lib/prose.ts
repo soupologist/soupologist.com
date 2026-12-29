@@ -4,7 +4,7 @@
 // site. tailwind's preflight strips list bullets and heading sizes, so put
 // back what a post is likely to use
 export const prose = [
-  "space-y-4 text-[17px] leading-[1.65] text-foreground md:text-[18px]",
+  "space-y-6 text-[17px] leading-[1.65] text-foreground md:text-[18px]",
   "[&_a]:underline [&_a]:decoration-(--muted) [&_a]:underline-offset-4 [&_a:hover]:text-(--accent) [&_a:hover]:decoration-(--accent)",
   "[&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-5",
   "[&_li::marker]:text-(--muted)",
