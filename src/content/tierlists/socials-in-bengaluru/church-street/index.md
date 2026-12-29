@@ -1,6 +1,7 @@
 ---
 name: Church Street SOCIAL
 tier: S
+logo: ./Bengaluru_Churchstreet.png
 ---
 
 _TLDR: Church Street SOCIAL is perfect for watching sports relaxedly with your friends while listening to banger modern music spanning rap and pop._
