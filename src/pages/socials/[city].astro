@@ -1,0 +1,73 @@
+---
+import { getCollection, getEntry } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import DotMap from "../../components/DotMap.astro";
+import { cityMaps } from "../../lib/cityMaps";
+import { cities } from "../../lib/socials";
+
+// one city's SOCIALs where they actually are: green for the ones i've been to,
+// linked to the tierlist if there's a write-up. a city gets a page once it has
+// a map in lib/cityMaps.ts and a lat/lng on every outlet
+export async function getStaticPaths() {
+  const all = await getCollection("socials");
+  return all.flatMap(({ data }) => {
+    const map = cityMaps[data.city];
+    return map ? [{ params: { city: data.city }, props: { ...data, map } }] : [];
+  });
+}
+
+const { city, outlets, map } = Astro.props;
+const { label } = cities[city];
+const been = outlets.filter((outlet) => outlet.been).length;
+
+const dots = await Promise.all(
+  outlets.map(async ({ name, been, lat, lng, side, tierlist }) => {
+    if (lat === undefined || lng === undefined) {
+      throw new Error(`socials/outlets.yaml: ${name} (${city}) needs a lat and lng`);
+    }
+    const entry = tierlist ? await getEntry("tieritems", tierlist) : undefined;
+    if (tierlist && !entry) {
+      throw new Error(`socials/outlets.yaml: no tierlist entry at "${tierlist}"`);
+    }
+    const { x, y } = map.project(lat, lng);
+    return {
+      left: (x / map.width) * 100,
+      top: (y / map.height) * 100,
+      radius: "clamp(4px,1cqw,7px)",
+      fill: been ? 100 : 0,
+      label: name.toLowerCase(),
+      detail: entry && `${entry.data.tier} tier`,
+      side,
+      href: tierlist && `/tierlists/${tierlist.replace("/", "#")}`,
+    };
+  }),
+);
+---
+
+<BaseLayout title={`SOCIALs in ${label}`} description={`every SOCIAL in ${label}, and the ones i've been to.`}>
+  <main class="min-h-screen bg-[#070707] text-foreground">
+    <div class="mx-auto max-w-3xl px-6 pb-32 pt-28 md:px-10 md:pt-44">
+      <a href="/socials" class="text-xs text-(--muted) transition-colors hover:text-(--accent)">← all SOCIALs</a>
+      <h1 class="mb-4 mt-4 text-4xl tracking-loose sm:text-5xl">{label}</h1>
+      <p class="mb-12 text-sm text-(--muted)">
+        <span class="text-(--accent)">{been}</span>/{outlets.length} covered
+      </p>
+
+      <DotMap width={map.width} height={map.height} outline={map.outline} borders={map.borders} dots={dots} />
+
+      <p class="mt-12 text-[11px] text-(--muted)">
+        map from <a
+          href={map.source}
+          target="_blank"
+          rel="noopener"
+          class="underline underline-offset-4 hover:text-(--accent)">datameet</a
+        >, <a
+          href={map.license.href}
+          target="_blank"
+          rel="noopener"
+          class="underline underline-offset-4 hover:text-(--accent)">{map.license.name}</a
+        >, simplified
+      </p>
+    </div>
+  </main>
+</BaseLayout>

@@ -4,6 +4,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { teamCodes } from "./lib/matchday";
+import { cityKeys } from "./lib/socials";
 
 const blog = defineCollection({
   loader: glob({ pattern: "**/*.mdx", base: "./src/content/blog" }),
@@ -284,7 +285,39 @@ const ejercicio = defineCollection({
   }).strict(),
 });
 
+// every SOCIAL on the /socials map: content/socials/outlets.yaml, grouped by
+// city. one entry per city, keyed by its name there
+const socials = defineCollection({
+  loader: file("./src/content/socials/outlets.yaml", {
+    parser: (text) =>
+      Object.entries(parseYaml(text) ?? {}).map(([city, outlets]) => ({
+        id: city,
+        city,
+        outlets,
+      })),
+  }),
+  schema: z.object({
+    id: z.string(),
+    city: z.enum(cityKeys),
+    outlets: z.array(
+      z
+        .object({
+          name: z.string(),
+          been: z.boolean().default(false),
+          // only needed once the city has its own map
+          lat: z.number().optional(),
+          lng: z.number().optional(),
+          side: z.enum(["left", "right"]).default("right"),
+          // the write-up, as "list/entry"
+          tierlist: z.string().optional(),
+        })
+        .strict(),
+    ),
+  }),
+});
+
 export const collections = {
+  socials,
   ejercicio,
   blog,
   posters,

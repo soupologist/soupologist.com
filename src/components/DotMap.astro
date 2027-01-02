@@ -1,0 +1,95 @@
+---
+// an outline with labelled dots on it, for the /socials maps. `left`, `top` and
+// `fill` are percentages; `fill` is how much of the dot is green, from the
+// bottom up
+interface Props {
+  width: number;
+  height: number;
+  outline: string;
+  borders: string;
+  dots: {
+    left: number;
+    top: number;
+    // any css length. cqw is relative to the map, so dots shrink along with it
+    radius: string;
+    fill: number;
+    label: string;
+    detail?: string;
+    side: "left" | "right";
+    href?: string;
+  }[];
+}
+
+const { width, height, outline, borders, dots } = Astro.props;
+---
+
+<div class="@container">
+  <div class="relative">
+    <svg viewBox={`0 0 ${width} ${height}`} class="block w-full overflow-visible" aria-hidden="true">
+      <path
+        d={outline}
+        class="fill-(--surface) stroke-[#3a3a37]"
+        stroke-width="1"
+        stroke-linejoin="round"
+        vector-effect="non-scaling-stroke"></path>
+      <path
+        d={borders}
+        class="fill-none stroke-[#282826]"
+        stroke-width="1"
+        stroke-linejoin="round"
+        vector-effect="non-scaling-stroke"></path>
+    </svg>
+    <ul>
+      {
+        dots.map((dot) => {
+          const Tag = dot.href ? "a" : "div";
+          return (
+            <li
+              class="absolute"
+              style={`left:${dot.left.toFixed(2)}%;top:${dot.top.toFixed(2)}%;--r:${dot.radius};--fill:${dot.fill.toFixed(1)}%`}
+            >
+              <Tag href={dot.href} class="group">
+                {/* the ::after is only there to make linked dots easier to tap */}
+                <span
+                  aria-hidden="true"
+                  class:list={[
+                    "absolute size-[calc(var(--r)*2)] -translate-1/2 rounded-full bg-[linear-gradient(to_top,var(--accent)_var(--fill),var(--muted)_var(--fill))]",
+                    dot.href && "after:absolute after:-inset-2",
+                  ]}
+                />
+                <span
+                  class:list={[
+                    "absolute -translate-y-1/2 whitespace-nowrap text-[10px] leading-tight sm:text-xs",
+                    dot.side === "left"
+                      ? "right-[calc(var(--r)+0.4rem)] text-right"
+                      : "left-[calc(var(--r)+0.4rem)]",
+                  ]}
+                >
+                  <span
+                    class:list={[
+                      dot.href &&
+                        "underline decoration-(--muted) underline-offset-4 transition-colors group-hover:text-(--accent) group-hover:decoration-(--accent)",
+                    ]}
+                  >
+                    {dot.label}
+                  </span>
+                  {dot.detail && (
+                    <span
+                      class:list={[
+                        "block",
+                        dot.href && "mt-1",
+                        dot.fill ? "text-(--accent)" : "text-(--muted)",
+                      ]}
+                    >
+                      {dot.detail}
+                    </span>
+                  )}
+                </span>
+              </Tag>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</div>

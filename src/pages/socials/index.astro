@@ -1,0 +1,78 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import DotMap from "../../components/DotMap.astro";
+import { cityMaps } from "../../lib/cityMaps";
+import { height, outline, project, states, width } from "../../lib/india";
+import { cities } from "../../lib/socials";
+
+// every SOCIAL in india, one dot per city: bigger for more outlets, and filled
+// up with green by how many of them i've been to. the list (and what's been
+// covered) lives in content/socials/outlets.yaml. cities with a map of their own
+// link to it
+
+// how high to fill a dot (0-1 of its height) so the green covers `share` of its
+// area. a circle is narrow at the bottom, so 10% of the height would only be 5%
+function fillLevel(share: number) {
+  if (share <= 0 || share >= 1) return share;
+  let low = 0;
+  let high = 1;
+  for (let i = 0; i < 30; i++) {
+    const level = (low + high) / 2;
+    const angle = 2 * Math.acos(1 - 2 * level);
+    if ((angle - Math.sin(angle)) / (2 * Math.PI) < share) low = level;
+    else high = level;
+  }
+  return low;
+}
+
+const spots = (await getCollection("socials")).map(({ data }) => {
+  const city = cities[data.city];
+  const { x, y } = project(city.lat, city.lng);
+  const been = data.outlets.filter((outlet) => outlet.been).length;
+  return {
+    label: city.label,
+    side: city.side,
+    href: cityMaps[data.city] && `/socials/${data.city}`,
+    left: (x / width) * 100,
+    top: (y / height) * 100,
+    total: data.outlets.length,
+    been,
+    fill: fillLevel(been / data.outlets.length) * 100,
+  };
+});
+const total = spots.reduce((sum, spot) => sum + spot.total, 0);
+const been = spots.reduce((sum, spot) => sum + spot.been, 0);
+const dots = spots.map((spot) => ({
+  ...spot,
+  radius: `max(2.5px,${(Math.sqrt(spot.total) * 0.45).toFixed(2)}cqw)`,
+  detail: `${spot.been}/${spot.total}`,
+}));
+---
+
+<BaseLayout title="SOCIALs" description="every SOCIAL in india, and the ones i've been to.">
+  <main class="min-h-screen bg-[#070707] text-foreground">
+    <div class="mx-auto max-w-3xl px-6 pb-32 pt-28 md:px-10 md:pt-44">
+      <h1 class="mb-4 text-4xl tracking-loose sm:text-5xl">SOCIALs</h1>
+      <p class="mb-12 text-sm text-(--muted)">
+        <span class="text-(--accent)">{been}</span>/{total} covered
+      </p>
+
+      <DotMap width={width} height={height} outline={outline} borders={states} dots={dots} />
+
+      <p class="mt-12 text-[11px] text-(--muted)">
+        map from <a
+          href="https://github.com/datameet/maps"
+          target="_blank"
+          rel="noopener"
+          class="underline underline-offset-4 hover:text-(--accent)">datameet</a
+        >, <a
+          href="https://creativecommons.org/licenses/by/4.0/"
+          target="_blank"
+          rel="noopener"
+          class="underline underline-offset-4 hover:text-(--accent)">cc by 4.0</a
+        >, simplified
+      </p>
+    </div>
+  </main>
+</BaseLayout>

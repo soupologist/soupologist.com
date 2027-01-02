@@ -1,0 +1,115 @@
+# every SOCIAL on the /socials map, from the list on socialoffline.in
+# (checked 2027-01-02). `been: true` marks one as covered. the city keys and
+# where each sits on the map are in src/lib/socials.ts.
+#
+# a city with its own map (bengaluru so far) also needs, for each outlet:
+#   lat, lng     the google maps pin linked from its page on socialoffline.in
+#   side: left   which side of the dot the name goes, if right is crowded
+#   tierlist     optional, the write-up to link to
+
+mumbai:
+  - name: antiSOCIAL
+    been: true
+  - name: Khar
+    been: true
+  - name: Borivali
+  - name: Capital
+  - name: Carter Road
+  - name: Chembur
+  - name: Colaba
+  - name: Dadar
+  - name: Ghatkopar
+  - name: Goregaon
+  - name: Malad
+  - name: NESCO
+  - name: New Cuffe Parade
+  - name: Palladium
+  - name: Powai
+  - name: Thane
+  - name: Vashi
+  - name: Versova
+  - name: Vikhroli
+
+delhi:
+  - name: Aerocity
+  - name: Bata Chowk
+  - name: Civil Lines
+  - name: Connaught Place
+  - name: Cyber Hub
+  - name: Dwarka
+  - name: Hauz Khas
+  - name: IFC
+  - name: Nehru Place
+  - name: Noida
+  - name: Rajouri Garden
+  - name: Saket
+  - name: Sector 85
+  - name: Vasant Kunj
+
+bengaluru:
+  - name: Church Street
+    been: true
+    lat: 12.97565
+    lng: 77.60268
+    side: left
+    tierlist: socials-in-bengaluru/church-street
+  - name: Indiranagar
+    been: true
+    lat: 12.97073
+    lng: 77.64764
+    tierlist: socials-in-bengaluru/indiranagar
+  - name: Koramangala
+    been: true
+    lat: 12.93548
+    lng: 77.61415
+    side: left
+    tierlist: socials-in-bengaluru/koramangala
+  - name: Whitefield
+    been: true
+    lat: 12.99744
+    lng: 77.69642
+    tierlist: socials-in-bengaluru/whitefield
+  - name: Bellandur
+    lat: 12.9378
+    lng: 77.69472
+  - name: E-City
+    lat: 12.84118
+    lng: 77.64371
+  - name: Hebbal
+    lat: 13.0555
+    lng: 77.59405
+    side: left
+  - name: JP Nagar
+    lat: 12.9062
+    lng: 77.58066
+    side: left
+  - name: Nagavara
+    lat: 13.04163
+    lng: 77.61973
+  - name: Sarjapur
+    lat: 12.90986
+    lng: 77.68555
+
+pune:
+  - name: FC Road
+  - name: Koregaon Park
+  - name: Viman Nagar
+
+# mohali is next door, so it shares chandigarh's dot
+chandigarh:
+  - name: Elante
+  - name: Mohali
+  - name: Sector 7
+
+hyderabad:
+  - name: Mindspace
+    been: true
+
+kolkata:
+  - name: Park Street
+
+lucknow:
+  - name: Hazratganj
+
+dehradun:
+  - name: Dehradun
