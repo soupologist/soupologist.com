@@ -32,8 +32,9 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
           href={link.href}
           aria-current={isActive(link.href) ? "page" : undefined}
           class:list={[
-            "transition-opacity hover:opacity-50",
-            isActive(link.href) && "opacity-50",
+            isActive(link.href)
+              ? "text-accent"
+              : "transition-opacity hover:opacity-50",
           ]}
         >
           {link.label}
